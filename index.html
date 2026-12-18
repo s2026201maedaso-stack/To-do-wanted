@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WANTED - MISSION BOARD</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 20px 60px;
+  color: #f5e6c8;
+  font-family: Georgia, "Yu Mincho", serif;
+  cursor: crosshair;
+  background:
+    repeating-linear-gradient(0deg, transparent 0px, rgba(30,12,3,.2) 3px, transparent 7px, transparent 90px),
+    repeating-linear-gradient(90deg, transparent 0px, rgba(30,12,3,.12) 2px, transparent 5px, transparent 160px),
+    linear-gradient(90deg, #3b2112, #704525 25%, #4b2b17 50%, #704525 75%, #3b2112);
+  background-attachment: fixed;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 22px;
+  text-shadow: 3px 4px 5px #160900;
+}
+
+h1 {
+  font-size: clamp(48px, 10vw, 86px);
+  letter-spacing: 12px;
+  margin: 0;
+  color: #e8c98c;
+  text-shadow: 2px 2px #4a1e08, 4px 5px 0 #1b0d05;
+}
+
+.subtitle {
+  letter-spacing: 5px;
+  color: #d9b77d;
+  font-size: 15px;
+}
+
+.control-area {
+  max-width: 750px;
+  margin: 0 auto 40px;
+  padding: 18px;
+  text-align: center;
+  border: 2px solid #a77b45;
+  border-radius: 5px;
+  background: rgba(30,15,7,.82);
+  box-shadow: 0 8px 20px rgba(0,0,0,.45);
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+input[type="text"],
+input[type="date"] {
+  padding: 12px;
+  border: 2px solid #9c7546;
+  border-radius: 3px;
+  background: #f0dfb9;
+  color: #321b0c;
+  font-size: 15px;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+input[type="date"] { width: 155px; }
+
+#addButton, #deleteCompletedButton {
+  padding: 10px 20px;
+  border: 2px solid #d5b477;
+  border-radius: 3px;
+  background: linear-gradient(#9d6a32, #593313);
+  color: #fff0ce;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+#addButton:hover {
+  background: linear-gradient(#bd8847, #70421b);
+}
+
+.bulk-area {
+  margin-top: 15px;
+}
+
+#deleteCompletedButton {
+  background: linear-gradient(#923d22, #501b10);
+  border-color: #c18a55;
+}
+
+#deleteCompletedButton:hover:not(:disabled) {
+  background: linear-gradient(#b6532c, #712516);
+}
+
+#deleteCompletedButton:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.points {
+  margin-top: 15px;
+  color: #f4d18c;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.count {
+  margin-top: 8px;
+  color: #d8c19a;
+  font-size: 14px;
+}
+
+#todoList {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 35px;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.todo-item {
+  position: relative;
+  width: 215px;
+  min-height: 275px;
+  padding: 35px 17px 20px;
+  color: #39230f;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,255,220,.35), transparent 55%),
+    radial-gradient(ellipse at 90% 85%, rgba(100,50,10,.16), transparent 50%),
+    linear-gradient(135deg, #e9d5a8, #d5bd8d 45%, #ead8ad);
+  border: 5px double #78532b;
+  box-shadow: 4px 8px 12px rgba(0,0,0,.5), inset 0 0 18px rgba(92,52,17,.2);
+  transform: rotate(var(--tilt));
+  transition: transform .25s, box-shadow .25s;
+  animation: posterAppear .4s ease;
+}
+
+@keyframes posterAppear {
+  from { opacity: 0; transform: scale(.8) rotate(0deg); }
+  to { opacity: 1; transform: scale(1) rotate(var(--tilt)); }
+}
+
+.todo-item:hover {
+  transform: rotate(0deg) scale(1.06);
+  z-index: 5;
+  box-shadow: 7px 12px 20px rgba(0,0,0,.65);
+}
+
+.todo-item::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #eee, #777 45%, #292929);
+  box-shadow: 1px 2px 4px rgba(0,0,0,.6);
+}
+
+.poster-title {
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  border-bottom: 2px solid #6d4825;
+  padding-bottom: 5px;
+}
+
+.target-label {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.todo-content {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.todo-content input {
+  width: 18px;
+  height: 18px;
+  accent-color: #78502b;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.todo-text {
+  flex: 1;
+  font-size: 16px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  opacity: .55;
+}
+
+.todo-item.completed {
+  filter: grayscale(.55);
+}
+
+.deadline {
+  margin-top: 8px;
+  padding: 7px 4px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  border-top: 1px dashed #87623a;
+  border-bottom: 1px dashed #87623a;
+}
+
+.deadline.no-date {
+  color: #806748;
+  font-weight: normal;
+}
+
+.deadline.overdue { color: #a32213; }
+.deadline.soon { color: #a04b0d; }
+
+.poster-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #87623a;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.delete-button {
+  display: block;
+  margin: 12px auto 0;
+  padding: 7px 18px;
+  color: #f9e5c0;
+  background: #682d1b;
+  border: 1px solid #3c1a0e;
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+.delete-button:hover { background: #923d22; }
+
+.paper-blast {
+  pointer-events: none;
+  animation: paperBlast .65s ease-in forwards;
+}
+
+@keyframes paperBlast {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); filter: brightness(1); }
+  30% { opacity: 1; transform: scale(1.12) rotate(5deg); filter: brightness(1.8); }
+  100% { opacity: 0; transform: scale(.3) rotate(25deg); filter: brightness(2); }
+}
+
+.explosion {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  color: #fff2a0;
+  font-family: Impact, sans-serif;
+  font-size: 55px;
+  font-weight: bold;
+  text-shadow: 3px 3px #a52c13, -2px -2px #a52c13;
+  animation: comicExplosion .55s ease-out forwards;
+}
+
+@keyframes comicExplosion {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.1) rotate(-20deg); }
+  35% { opacity: 1; transform: translate(-50%,-50%) scale(1.5) rotate(10deg); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(2.2) rotate(25deg); }
+}
+
+.energy-bullet {
+  position: fixed;
+  z-index: 999;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #c9ffff;
+  box-shadow: 0 0 10px #00eaff, 0 0 25px #00eaff;
+  animation: bulletFlash .4s ease-out forwards;
+}
+
+@keyframes bulletFlash {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translate(80px,-60px) scale(.1); }
+}
+
+@media (max-width: 500px) {
+  body { padding: 15px 10px 40px; }
+  #todoList { gap: 20px; }
+  .todo-item { width: min(215px, 90vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>WANTED</h1>
+  <div class="subtitle">★ MISSION NOTICE BOARD ★</div>
+</header>
+
+<div class="control-area">
+  <div class="input-area">
+    <input type="text" id="todoInput" placeholder="新しいミッションを入力..." aria-label="ミッションを入力">
+    <input type="date" id="dateInput" aria-label="期限を設定">
+    <button id="addButton">追加</button>
+  </div>
+
+  <div class="bulk-area">
+    <button id="deleteCompletedButton" disabled>
+      完了した手配書を一括削除（0件）
+    </button>
+  </div>
+
+  <div class="points">★ POINT：<span id="points">0</span> ★</div>
+  <div class="count" id="count" aria-live="polite"></div>
+</div>
+
+<div id="todoList"></div>
+
+<script>
+const todoInput = document.getElementById("todoInput");
+const dateInput = document.getElementById("dateInput");
+const addButton = document.getElementById("addButton");
+const deleteCompletedButton = document.getElementById("deleteCompletedButton");
+const todoList = document.getElementById("todoList");
+const pointsDisplay = document.getElementById("points");
+const countDisplay = document.getElementById("count");
+
+let todos = [];
+let points = 0;
+let bulkDeleting = false;
+
+try {
+  todos = JSON.parse(localStorage.getItem("wantedTodos") || "[]");
+  if (!Array.isArray(todos)) todos = [];
+
+  todos = todos.map((todo, index) => ({
+    id: todo.id ?? `${Date.now()}-${index}`,
+    text: String(todo.text ?? ""),
+    completed: Boolean(todo.completed),
+    date: todo.date || ""
+  }));
+
+  points = Number(localStorage.getItem("wantedPoints")) || 0;
+} catch (error) {
+  todos = [];
+  points = 0;
+}
+
+function saveData() {
+  try {
+    localStorage.setItem("wantedTodos", JSON.stringify(todos));
+    localStorage.setItem("wantedPoints", String(points));
+  } catch (error) {
+    console.warn("保存できませんでした。", error);
+  }
+}
+
+/* 映画風の架空の衝撃サウンド */
+function playSound() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  const audio = new AudioContextClass();
+  const now = audio.currentTime;
+
+  const bass = audio.createOscillator();
+  const bassGain = audio.createGain();
+
+  bass.type = "sine";
+  bass.frequency.setValueAtTime(110, now);
+  bass.frequency.exponentialRampToValueAtTime(42, now + .28);
+
+  bassGain.gain.setValueAtTime(.0001, now);
+  bassGain.gain.linearRampToValueAtTime(.65, now + .015);
+  bassGain.gain.exponentialRampToValueAtTime(.0001, now + .55);
+
+  bass.connect(bassGain);
+  bassGain.connect(audio.destination);
+  bass.start(now);
+  bass.stop(now + .56);
+
+  const metal = audio.createOscillator();
+  const metalGain = audio.createGain();
+
+  metal.type = "triangle";
+  metal.frequency.setValueAtTime(620, now + .025);
+  metal.frequency.exponentialRampToValueAtTime(190, now + .48);
+
+  metalGain.gain.setValueAtTime(.0001, now);
+  metalGain.gain.linearRampToValueAtTime(.16, now + .035);
+  metalGain.gain.exponentialRampToValueAtTime(.0001, now + .65);
+
+  metal.connect(metalGain);
+  metalGain.connect(audio.destination);
+  metal.start(now + .02);
+  metal.stop(now + .66);
+
+  const echo = audio.createOscillator();
+  const echoGain = audio.createGain();
+
+  echo.type = "sine";
+  echo.frequency.setValueAtTime(175, now + .18);
+  echo.frequency.exponentialRampToValueAtTime(75, now + .8);
+
+  echoGain.gain.setValueAtTime(.0001, now);
+  echoGain.gain.setValueAtTime(.12, now + .18);
+  echoGain.gain.exponentialRampToValueAtTime(.0001, now + .85);
+
+  echo.connect(echoGain);
+  echoGain.connect(audio.destination);
+  echo.start(now + .18);
+  echo.stop(now + .86);
+
+  setTimeout(() => audio.close(), 1200);
+}
+
+function showBullet(button) {
+  const rect = button.getBoundingClientRect();
+  const bullet = document.createElement("div");
+
+  bullet.className = "energy-bullet";
+  bullet.style.left = (rect.left + rect.width / 2) + "px";
+  bullet.style.top = (rect.top + rect.height / 2) + "px";
+
+  document.body.appendChild(bullet);
+  setTimeout(() => bullet.remove(), 450);
+}
+
+function showExplosion(item) {
+  const rect = item.getBoundingClientRect();
+  const explosion = document.createElement("div");
+
+  explosion.className = "explosion";
+  explosion.textContent = "POW!";
+  explosion.style.left = (rect.left + rect.width / 2) + "px";
+  explosion.style.top = (rect.top + rect.height / 2) + "px";
+
+  document.body.appendChild(explosion);
+  setTimeout(() => explosion.remove(), 600);
+}
+
+function sortTodos() {
+  todos.sort((a, b) => {
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
+}
+
+function addTodo() {
+  const text = todoInput.value.trim();
+  const date = dateInput.value;
+
+  if (text === "") {
+    todoInput.focus();
+    return;
+  }
+
+  todos.push({
+    id: Date.now() + Math.random(),
+    text,
+    completed: false,
+    date
+  });
+
+  sortTodos();
+  todoInput.value = "";
+  dateInput.value = "";
+  saveData();
+  render();
+  todoInput.focus();
+}
+
+function deleteTodo(todo, button, item) {
+  if (button.disabled || bulkDeleting) return;
+
+  button.disabled = true;
+
+  if (todo.completed) {
+    points += 10;
+    saveData();
+    pointsDisplay.textContent = points;
+
+    playSound();
+    showBullet(button);
+    showExplosion(item);
+
+    item.classList.add("paper-blast");
+
+    setTimeout(() => {
+      todos = todos.filter(t => t.id !== todo.id);
+      saveData();
+      render();
+    }, 650);
+  } else {
+    todos = todos.filter(t => t.id !== todo.id);
+    saveData();
+    render();
+  }
+}
+
+/* 完了した手配書を一括削除 */
+function deleteAllCompleted() {
+  if (bulkDeleting) return;
+
+  const completedTodos = todos.filter(todo => todo.completed);
+
+  if (completedTodos.length === 0) return;
+
+  const confirmed = confirm(
+    `完了した手配書 ${completedTodos.length}件を一括削除しますか？\n${completedTodos.length * 10}ポイント獲得できます。`
+  );
+
+  if (!confirmed) return;
+
+  bulkDeleting = true;
+  deleteCompletedButton.disabled = true;
+
+  const completedItems = Array.from(
+    todoList.querySelectorAll(".todo-item.completed")
+  );
+
+  completedItems.forEach((item, index) => {
+    item.style.pointerEvents = "none";
+
+    setTimeout(() => {
+      showExplosion(item);
+      showBullet(item);
+      item.classList.add("paper-blast");
+    }, index * 100);
+  });
+
+  // まとめてポイントを加算
+  points += completedTodos.length * 10;
+
+  // 未完了の手配書だけを残す
+  todos = todos.filter(todo => !todo.completed);
+
+  saveData();
+  pointsDisplay.textContent = points;
+
+  // 演出が終わってから画面を更新
+  const duration = Math.min(completedItems.length * 100 + 700, 2500);
+
+  playSound();
+
+  setTimeout(() => {
+    bulkDeleting = false;
+    render();
+  }, duration);
+}
+
+function formatDate(dateString) {
+  if (!dateString) return "期限：未設定";
+
+  const parts = dateString.split("-");
+  return `期限：${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
+}
+
+function getDeadlineClass(dateString) {
+  if (!dateString) return "deadline no-date";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const deadline = new Date(dateString + "T00:00:00");
+  const difference = Math.round((deadline - today) / 86400000);
+
+  if (difference < 0) return "deadline overdue";
+  if (difference <= 3) return "deadline soon";
+
+  return "deadline";
+}
+
+function render() {
+  sortTodos();
+  todoList.innerHTML = "";
+
+  pointsDisplay.textContent = points;
+
+  const completedCount = todos.filter(t => t.completed).length;
+  const unfinishedCount = todos.length - completedCount;
+
+  countDisplay.textContent =
+    `残りミッション：${unfinishedCount}件 / 全${todos.length}件`;
+
+  deleteCompletedButton.textContent =
+    `完了した手配書を一括削除（${completedCount}件）`;
+
+  deleteCompletedButton.disabled =
+    completedCount === 0 || bulkDeleting;
+
+  if (todos.length === 0) {
+    const message = document.createElement("div");
+    message.className = "empty-message";
+    message.textContent = "現在、手配中のミッションはありません。";
+    todoList.appendChild(message);
+    return;
+  }
+
+  const angles = [-4, 3, -2, 5, -5, 2, 4, -3];
+
+  todos.forEach((todo, index) => {
+    const item = document.createElement("div");
+    item.className = "todo-item";
+    item.style.setProperty("--tilt", angles[index % angles.length] + "deg");
+
+    if (todo.completed) item.classList.add("completed");
+
+    const title = document.createElement("div");
+    title.className = "poster-title";
+    title.textContent = "WANTED";
+
+    const label = document.createElement("div");
+    label.className = "target-label";
+    label.textContent = "MISSION INFORMATION";
+
+    const content = document.createElement("div");
+    content.className = "todo-content";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    checkbox.setAttribute("aria-label", "ミッション完了");
+
+    checkbox.addEventListener("change", () => {
+      if (bulkDeleting) return;
+      todo.completed = checkbox.checked;
+      saveData();
+      render();
+    });
+
+    const text = document.createElement("div");
+    text.className = "todo-text";
+    text.textContent = todo.text;
+
+    content.appendChild(checkbox);
+    content.appendChild(text);
+
+    const deadline = document.createElement("div");
+    deadline.className = getDeadlineClass(todo.date);
+    deadline.textContent = formatDate(todo.date);
+
+    const footer = document.createElement("div");
+    footer.className = "poster-footer";
+    footer.textContent = "JUST COMPLETE YOUR MISSION!";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "削除";
+
+    deleteButton.addEventListener("click", () => {
+      deleteTodo(todo, deleteButton, item);
+    });
+
+    item.appendChild(title);
+    item.appendChild(label);
+    item.appendChild(content);
+    item.appendChild(deadline);
+    item.appendChild(footer);
+    item.appendChild(deleteButton);
+
+    todoList.appendChild(item);
+  });
+}
+
+addButton.addEventListener("click", addTodo);
+deleteCompletedButton.addEventListener("click", deleteAllCompleted);
+
+todoInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") addTodo();
+});
+
+render();
+</script>
+
+</body>
+</html>
+
